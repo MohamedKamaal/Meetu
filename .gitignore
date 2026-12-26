@@ -1,14 +1,14 @@
-*.md
-.env
-logs/app.log
-venv
-# Byte-compiled / optimized / DLL files
+# ===========================================
+# Python
+# ===========================================
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 
-# Virtual environments
+# ===========================================
+# Virtual Environments
+# ===========================================
 venv/
 .venv/
 env/
@@ -17,97 +17,84 @@ env.bak/
 venv.bak/
 .python-version
 
-# Environment variables & local secrets
+# ===========================================
+# Environment Variables
+# ===========================================
 .env
 .env.*
 !.env.example
 local_settings.py
 
-# Django & DRF specific
-*.log
+# ===========================================
+# Django
+# ===========================================
 db.sqlite3
 db.sqlite3-journal
+
 media/
 staticfiles/
-# Note: Only ignore static/ if you use a dedicated folder for collectstatic
-# static/
 
-# Testing & coverage
+# ===========================================
+# Logs
+# ===========================================
+*.log
+logs/
+logs/app.log
+
+# ===========================================
+# Testing & Coverage
+# ===========================================
+.pytest_cache/
 .tox/
 .nox/
+.cache/
 .coverage
 .coverage.*
-htmlcov/
-.pytest_cache/
-.cache
-nosetests.xml
 coverage.xml
+htmlcov/
 *.cover
+nosetests.xml
 
-# Distribution / packaging
+# ===========================================
+# Type Checkers
+# ===========================================
+.mypy_cache/
+.pyre/
+.ruff_cache/
+
+# ===========================================
+# Packaging
+# ===========================================
 build/
-develop-eggs/
 dist/
 downloads/
-eggs/
 .eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
 *.egg-info/
-.installed.cfg
 *.egg
 MANIFEST
 
-# IDEs and OS files
+# ===========================================
+# Celery
+# ===========================================
+celerybeat-schedule
+
+# ===========================================
+# Redis
+# ===========================================
+dump.rdb
+
+# ===========================================
+# IDEs
+# ===========================================
 .vscode/
 .idea/
+
+# ===========================================
+# Operating System
+# ===========================================
+.DS_Store
+Thumbs.db
 *.swp
 *.swo
 *~
-.DS_Store
-Thumbs.db
-# Bytecode
-__pycache__/
-*.py[cod]
 
-# Virtual environments
-.venv/
-venv/
-env/
-
-# Environment variables
-.env
-
-# Database
-db.sqlite3
-
-# Static & media
-media/
-staticfiles/
-
-# IDE
-.vscode/
-.idea/
-
-# Python
-.pytest_cache/
-.coverage
-htmlcov/
-.mypy_cache/
-
-# Logs
-*.log
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Celery
-celerybeat-schedule
-
-# Redis dump
-dump.rdb
