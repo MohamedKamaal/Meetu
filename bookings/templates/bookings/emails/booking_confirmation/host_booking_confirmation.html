@@ -1,0 +1,15 @@
+<h2>New meeting booked</h2>
+
+<p>Hello <strong>{{ booking.host.full_name }}</strong>,</p>
+
+<p>A client has booked a meeting with you.</p>
+
+<h3>Meeting Details</h3>
+
+<ul>
+    <li><strong>Client:</strong> {{ booking.client_name }}</li>
+    <li><strong>Date:</strong> {{ booking.start_datetime|date:"F j, Y" }}</li>
+    <li><strong>Time:</strong> {{ booking.start_datetime|time:"g:i A" }} - {{ booking.end_datetime|time:"g:i A" }}</li>
+</ul>
+
+<p>MeetU</p>

@@ -1,0 +1,12 @@
+Hello {{ booking.host.full_name }},
+
+This is a reminder that your meeting with {{ booking.client_name }} starts in {{ booking.host.booking_config.reminder_minutes }} minutes.
+
+Meeting Details
+---------------
+Date: {{ booking.start_datetime|date:"F j, Y" }}
+Time: {{ booking.start_datetime|time:"g:i A" }} - {{ booking.end_datetime|time:"g:i A" }}
+Meeting Link
+------------
+{{ booking.google_meeting_url }}
+MeetU

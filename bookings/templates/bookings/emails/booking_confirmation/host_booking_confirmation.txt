@@ -1,0 +1,11 @@
+Hello {{ booking.host.full_name }},
+
+A new meeting has been booked.
+
+Meeting Details
+---------------
+Client: {{ booking.client_name }}
+Date: {{ booking.start_datetime|date:"F j, Y" }}
+Time: {{ booking.start_datetime|time:"g:i A" }} - {{ booking.end_datetime|time:"g:i A" }}
+
+MeetU

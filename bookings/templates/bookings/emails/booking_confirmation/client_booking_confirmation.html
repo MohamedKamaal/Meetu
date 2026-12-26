@@ -1,0 +1,17 @@
+<h2>Your meeting is confirmed!</h2>
+
+<p>Hello <strong>{{ booking.client_name }}</strong>,</p>
+
+<p>Your meeting has been successfully booked.</p>
+
+<h3>Meeting Details</h3>
+
+<ul>
+    <li><strong>Host:</strong> {{ booking.host.full_name }}</li>
+    <li><strong>Date:</strong> {{ booking.start_datetime|date:"F j, Y" }}</li>
+    <li><strong>Time:</strong> {{ booking.start_datetime|time:"g:i A" }} - {{ booking.end_datetime|time:"g:i A" }}</li>
+</ul>
+
+<p>We look forward to seeing you.</p>
+
+<p>Thank you,<br>MeetU</p>

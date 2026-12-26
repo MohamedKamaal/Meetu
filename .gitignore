@@ -70,3 +70,44 @@ MANIFEST
 *~
 .DS_Store
 Thumbs.db
+# Bytecode
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+
+# Database
+db.sqlite3
+
+# Static & media
+media/
+staticfiles/
+
+# IDE
+.vscode/
+.idea/
+
+# Python
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Celery
+celerybeat-schedule
+
+# Redis dump
+dump.rdb

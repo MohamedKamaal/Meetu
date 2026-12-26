@@ -42,8 +42,12 @@ INSTALLED_APPS = [
     "rest_framework",
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",
-    "users",
     "drf_spectacular",
+    "django_extensions",
+    "django_filters",
+    "hosts",
+    "bookings",
+    "on_this_day",
 ]
 
 MIDDLEWARE = [
@@ -135,13 +139,23 @@ MAILERS = {
 
 
 # Caches
-CACHES = {
-    "default": {
-        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
-        "LOCATION": "live server",
-        "TIMEOUT": 300,
+if DEBUG:
+    # Local memory cache — fast, no Redis dependency during development
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "meetu-dev-cache",  # just a namespace name for locmem
+            "TIMEOUT": 300,
+        }
     }
-}
+else:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": "redis://localhost:6379/2",
+            "TIMEOUT": 300,
+        }
+    }
 
 BASE_URL = env("BASE_URL")
 FRONTEND_URL = env("FRONTEND_URL")
@@ -165,5 +179,72 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
 }
 
-AUTH_USER_MODEL = "users.User"
+AUTH_USER_MODEL = "hosts.Host"
 import config.logging
+
+from datetime import timedelta
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(hours=10),  # was 5 minutes by default
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),  # default is 1 day
+    "ROTATE_REFRESH_TOKENS": False,
+    "BLACKLIST_AFTER_ROTATION": False,
+    "UPDATE_LAST_LOGIN": False,
+}
+
+
+# celery conf
+CELERY_BROKER_URL = "redis://localhost:6379/0"
+CELERY_RESULT_BACKEND = "redis://localhost:6379/1"
+CELERY_TIMEZONE = "Africa/Cairo"
+CELERY_ENABLE_UTC = True
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_TASK_TIME_LIMIT = 600
+if DEBUG:
+    # Execute tasks inline (synchronously) — no broker or worker required.
+    CELERY_TASK_ALWAYS_EAGER = True
+    # If a task raises, propagate the exception instead of swallowing it.
+    CELERY_TASK_EAGER_PROPAGATES = True
+    # Optional: still store results even in eager mode
+    CELERY_RESULT_BACKEND = "cache+memory://"
+
+MEETING_WINDOW = 7
+
+
+
+# emails
+EMAIL_BACKEND = env(
+    "EMAIL_BACKEND",
+    default="django.core.mail.backends.smtp.EmailBackend",
+)
+
+EMAIL_HOST = env(
+    "EMAIL_HOST",
+    default="smtp.gmail.com",
+)
+
+EMAIL_PORT = env.int(
+    "EMAIL_PORT",
+    default=587,
+)
+
+EMAIL_HOST_USER = env(
+    "EMAIL_HOST_USER",
+    default="",
+)
+
+EMAIL_HOST_PASSWORD = env(
+    "EMAIL_HOST_PASSWORD",
+    default="",
+)
+
+EMAIL_USE_TLS = env.bool(
+    "EMAIL_USE_TLS",
+    default=True,
+)
+
+DEFAULT_FROM_EMAIL = env(
+    "DEFAULT_FROM_EMAIL",
+    default="mohamedkamal.analytics@gmail.com",
+)
