@@ -1,7 +1,8 @@
 from rest_framework import serializers
 from bookings.models import BookingConfig
+from zoneinfo import available_timezones
 
-# TODO:handle timezone as choices
+
 class HostBookingConfigSerializer(serializers.ModelSerializer):
     class Meta:
         model = BookingConfig
@@ -12,15 +13,22 @@ class HostBookingConfigSerializer(serializers.ModelSerializer):
             "buffer_minutes",
         ]
 
-    def _validate_booking_duration_minutes(self, value):
-        if value <= 0:
-            raise serializers.ValidationError("can't set to 0 or minus")
-        return value 
-    def _validate_reminder_minutes(self, value):
+    def validate_booking_duration_minutes(self, value):
         if value <= 0:
             raise serializers.ValidationError("can't set to 0 or minus")
         return value
-    def _validate_buffer_minutes(self, value):
+
+    def validate_reminder_minutes(self, value):
         if value <= 0:
             raise serializers.ValidationError("can't set to 0 or minus")
+        return value
+
+    def validate_buffer_minutes(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("can't set to 0 or minus")
+        return value
+
+    def validate_timezone(self, value):
+        if not value in available_timezones():
+            raise serializers.ValidationError("This is invalid timezone")
         return value

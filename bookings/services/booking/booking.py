@@ -11,6 +11,8 @@ from bookings.exceptions import (
     AlreadyBooked,
     InvalidBooking
 )
+from hosts.models import Host
+from common import CacheKeys
 class BookingService:
     def __init__(self, host, available_service):
         self.host = host
@@ -43,6 +45,8 @@ class BookingService:
             raise InvalidBooking()
 
     def _after_commit(self, booking):
+        # invalidate cache
+        self._invalidate_cache()
         # create event
         create_booking_event.delay(booking.id)
         # send emails
@@ -55,7 +59,9 @@ class BookingService:
         send_reminder_email.apply_async(args=[booking.id, "host"], eta=time_reminder)
 
     def _invalidate_cache(self):
-        self.available_service.clear_cache()
+        cache.delete(CacheKeys.busy_times(self.host.id))
+        cache.delete(CacheKeys.availability_slots(self.host.id))
+
         
     def create_booking(self, validated_data):
         """
@@ -73,18 +79,18 @@ class BookingService:
         end_datetime = validated_data["end_datetime"]
         start_time = start_datetime.time()
         end_time = end_datetime.time()
-        # validate booking
-        self._validate_booking(
-            start_datetime, end_datetime, start_time, end_time, available_slots
-        )
-        # create booking
         with transaction.atomic():
+            host = Host.objects.select_for_update().get(id = self.host.id)
+            # validate booking
+            self._validate_booking(
+                start_datetime, end_datetime, start_time, end_time, available_slots
+            )
+            # create booking
             booking = Booking.objects.create(
-                host=self.host,
+                host=host,
                 client_username=client_username,
                 client_email=client_email,
                 start_datetime=start_datetime,
                 end_datetime=end_datetime,
             )
-
             transaction.on_commit(lambda: self._after_commit(booking))

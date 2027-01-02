@@ -49,4 +49,4 @@ class Host(AbstractBaseUser, PermissionsMixin):
         verbose_name_plural = _("hosts")
 
     def __str__(self):
-        return self.email
+        return str(self.email)

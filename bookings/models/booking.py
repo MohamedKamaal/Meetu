@@ -1,3 +1,4 @@
+
 from django.db import models
 from uuid import uuid4
 from uuid import uuid4
@@ -18,8 +19,9 @@ class BookingStatus(models.TextChoices):
 
 
 class Booking(models.Model):
+    """ represent a booking between a host and a client """
     id = models.UUIDField(primary_key=True, editable=False, default=uuid4)
-    host = models.ForeignKey(Host, on_delete=models.PROTECT, related_name="bookings")
+    host = models.ForeignKey(Host, on_delete=models.CASCADE, related_name="bookings")
     client_username = models.CharField(max_length=200)
     client_email = models.EmailField(max_length=200)
     start_datetime = models.DateTimeField()
@@ -35,8 +37,6 @@ class Booking(models.Model):
     class Meta:
         unique_together = (
             "host",
-            "google_event_id",
-            "google_meeting_url",
             "start_datetime",
             "end_datetime",
         )

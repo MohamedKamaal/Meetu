@@ -10,3 +10,4 @@ from bookings.models import BookingConfig
 def create_host_BookingConfig(sender, instance, created, **kwargs):
     if created:
         BookingConfig.objects.create(host=instance)
+
