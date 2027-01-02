@@ -39,6 +39,12 @@ jobs:
       REDIS_URL: redis://localhost:6379/0
       DJANGO_SETTINGS_MODULE: config.settings
       SECRET_KEY: github-actions-secret
+      DEBUG: "False"
+      ALLOWED_HOSTS: "localhost,127.0.0.1,testserver"
+      BASE_URL: "http://localhost:8000"
+      FRONTEND_URL: "http://localhost:3000"
+      GOOGLE_CLIENT_ID: "dummy-client-id"
+      GOOGLE_CLIENT_SECRET: "dummy-client-secret"
 
     steps:
       - uses: actions/checkout@v4
@@ -61,7 +67,7 @@ jobs:
         run: black --check .
 
       - name: Run migrations
-        run: python manage.py migrate
+        run: python manage.py migrate --noinput
 
       - name: Run tests
         run: pytest
