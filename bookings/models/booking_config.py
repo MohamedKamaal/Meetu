@@ -4,11 +4,13 @@ from uuid import uuid4
 from django.conf import settings
 
 from django.contrib.auth import get_user_model
+
 Host = get_user_model()
 
 
 class BookingConfig(models.Model):
-    """ configure settings for host """
+    """configure settings for host"""
+
     host = models.OneToOneField(
         Host, on_delete=models.CASCADE, related_name="booking_config"
     )
@@ -40,7 +42,8 @@ class DayOfWeek(models.TextChoices):
 
 
 class WeeklyAvailability(models.Model):
-    """ stores host available times daily in host timezone """
+    """stores host available times daily in host timezone"""
+
     booking_config = models.ForeignKey(
         BookingConfig, on_delete=models.CASCADE, related_name="free_intervals"
     )

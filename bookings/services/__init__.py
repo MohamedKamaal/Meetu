@@ -5,6 +5,7 @@ from .weekly_available import (
 )
 from .availability import AvailabilityCalculator, AvailabilityService
 from .booking import BookingService
+
 __all__ = [
     "GoogleCalendarParser",
     "GoogleCalendarClient",

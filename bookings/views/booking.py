@@ -23,7 +23,10 @@ class BookingAvailableTimesListAPIView(generics.GenericAPIView):
 
     def get(self, request, *args, **kwargs):
         host_booking_id = self.kwargs["host_booking_id"]
-        host = get_object_or_404(Host.objects.select_related("booking_config"), booking_config__booking_slug=host_booking_id)
+        host = get_object_or_404(
+            Host.objects.select_related("booking_config"),
+            booking_config__booking_slug=host_booking_id,
+        )
         service = AvailabilityService(host)
         available_slots = service.get_available_slots()
         return Response({"available_slots": available_slots}, status=status.HTTP_200_OK)
@@ -37,10 +40,13 @@ class BookingCreateAPIView(generics.GenericAPIView):
 
     def post(self, request, *args, **kwargs):
         host_booking_id = self.kwargs["host_booking_id"]
-        host = get_object_or_404(Host.objects.select_related("booking_config"), booking_config__booking_slug=host_booking_id)
+        host = get_object_or_404(
+            Host.objects.select_related("booking_config"),
+            booking_config__booking_slug=host_booking_id,
+        )
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        booking_service = BookingService(host,AvailabilityService)
+        booking_service = BookingService(host, AvailabilityService)
         booking_service.create_booking(serializer.validated_data)
         return Response("booking cretead successfully", status=status.HTTP_201_CREATED)
 

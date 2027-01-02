@@ -1,7 +1,8 @@
 from bookings.models import WeeklyAvailability
 
 from loguru import logger
-from django.core.cache import cache 
+from django.core.cache import cache
+
 
 class WeeklyAvailable:
 
@@ -9,9 +10,7 @@ class WeeklyAvailable:
         self.host = host
 
     def _get_week_availability(self):
-        cached = cache.get(
-            f"{self.host.id}_weekly_available_periods"
-        )
+        cached = cache.get(f"{self.host.id}_weekly_available_periods")
         if cached:
             logger.info(f"got cached weekly_available_periods ")
 
@@ -23,6 +22,6 @@ class WeeklyAvailable:
         cache.set(
             f"{self.host.id}_weekly_available_periods",
             weekly_available_periods,
-            timeout=1800
+            timeout=1800,
         )
         return weekly_available_periods

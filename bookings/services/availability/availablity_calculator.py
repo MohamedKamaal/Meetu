@@ -1,8 +1,10 @@
 from datetime import datetime, date, timedelta, time
 from loguru import logger
 from collections import defaultdict
+
+
 class AvailabilityCalculator:
-    MEETING_WINDOW=7
+    MEETING_WINDOW = 7
 
     @classmethod
     def _group_times(cls, prased_times):
@@ -96,30 +98,35 @@ class AvailabilityCalculator:
         return slots
 
     @classmethod
-    def _split_available_slots(cls, available_slot,meeting_duration):
+    def _split_available_slots(cls, available_slot, meeting_duration):
         slots = []
         current_start = datetime.combine(date.today(), available_slot[0])
         end = datetime.combine(date.today(), available_slot[1])
         while (current_start + timedelta(minutes=meeting_duration)) <= end:
             slots.append(
-                [current_start.time(), (current_start + timedelta(minutes=meeting_duration)).time()]
+                [
+                    current_start.time(),
+                    (current_start + timedelta(minutes=meeting_duration)).time(),
+                ]
             )
             current_start = current_start + timedelta(minutes=meeting_duration)
         return slots
 
     @classmethod
-    def _get_split_time_slots(cls, calculated_intervals,meeting_duration):
+    def _get_split_time_slots(cls, calculated_intervals, meeting_duration):
         final_intervals = []
         for calculated_interval in calculated_intervals:
 
-            splitted_time_slots = cls._split_available_slots(calculated_interval,meeting_duration)
+            splitted_time_slots = cls._split_available_slots(
+                calculated_interval, meeting_duration
+            )
 
             final_intervals.extend(splitted_time_slots)
         logger.info(f"splitted calculated_intervals are {final_intervals}")
         return final_intervals
 
     @classmethod
-    def _get_available_days(cls,meeting_window):
+    def _get_available_days(cls, meeting_window):
 
         today = date.today()
         c = 0
@@ -132,35 +139,43 @@ class AvailabilityCalculator:
 
     @classmethod
     def _get_today_passed_time(cls, reminder_period):
-        start_date_time = datetime.combine(date.today(),time(0,0,0,0))
-        end_date_time = datetime.now() + timedelta(minutes=reminder_period) + timedelta(minutes=10)
-        return{
-            "start":start_date_time.isoformat(),
-            "end":end_date_time.isoformat(),
-            
+        start_date_time = datetime.combine(date.today(), time(0, 0, 0, 0))
+        end_date_time = (
+            datetime.now() + timedelta(minutes=reminder_period) + timedelta(minutes=10)
+        )
+        return {
+            "start": start_date_time.isoformat(),
+            "end": end_date_time.isoformat(),
         }
 
-
-    @classmethod 
-    def _get_available_slots(cls,all_available_days,merged_weekly_available_intervals,merged_busy_times,meeting_duration):
+    @classmethod
+    def _get_available_slots(
+        cls,
+        all_available_days,
+        merged_weekly_available_intervals,
+        merged_busy_times,
+        meeting_duration,
+    ):
         available_slot = defaultdict(dict)
         for available_day in all_available_days:
             day = available_day.strftime("%a").lower()
             date = available_day.strftime("%Y-%m-%d")
-            # discard if not free time 
+            # discard if not free time
             if not day in merged_weekly_available_intervals:
                 continue
             free_times = merged_weekly_available_intervals[day]["periods"]
             day_busy_times = merged_busy_times.get(date)
             if not day_busy_times:
-                splitted_slots = cls._get_split_time_slots(free_times,meeting_duration)
+                splitted_slots = cls._get_split_time_slots(free_times, meeting_duration)
                 available_slot[date]["periods"] = splitted_slots
                 continue
             busy_times = day_busy_times.get("periods")
             # subtract
             calculated_intervals = cls._subtract_free_times(free_times, busy_times)
             # split
-            splitted_slots = cls._get_split_time_slots(calculated_intervals,meeting_duration)
+            splitted_slots = cls._get_split_time_slots(
+                calculated_intervals, meeting_duration
+            )
             available_slot[date]["periods"] = splitted_slots
         logger.info(f"available_slot are {dict(available_slot)}")
         return dict(available_slot)

@@ -5,7 +5,6 @@ from bookings.celery_tasks import (
     create_google_calendar,
 )
 
-
 __all__ = [
     "create_booking_event",
     "send_confirmation_email",

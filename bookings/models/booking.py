@@ -1,4 +1,3 @@
-
 from django.db import models
 from uuid import uuid4
 from uuid import uuid4
@@ -19,7 +18,8 @@ class BookingStatus(models.TextChoices):
 
 
 class Booking(models.Model):
-    """ represent a booking between a host and a client """
+    """represent a booking between a host and a client"""
+
     id = models.UUIDField(primary_key=True, editable=False, default=uuid4)
     host = models.ForeignKey(Host, on_delete=models.CASCADE, related_name="bookings")
     client_username = models.CharField(max_length=200)

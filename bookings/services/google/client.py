@@ -42,9 +42,7 @@ class GoogleCalendarClient:
 
     def _get_all_calendars_data(self):
         """call api to get all calendars"""
-        cached = cache.get(
-            f"{self.host.id}_calendars_data"
-        )
+        cached = cache.get(f"{self.host.id}_calendars_data")
         if cached:
             logger.info(f"got cached calendars_data ")
             return cached
@@ -58,18 +56,12 @@ class GoogleCalendarClient:
             headers=headers,
             namespace="calendars",
         )
-        cache.set(
-            f"{self.host.id}_calendars_data",
-            calendars_data,
-            timeout=1800
-        )
+        cache.set(f"{self.host.id}_calendars_data", calendars_data, timeout=1800)
         return calendars_data
 
     def _get_busy_times(self, start_time, end_time, items, timezone="UTC"):
         """call freebust endpoint to get all busy times for all calendars"""
-        cached = cache.get(
-            f"{self.host.id}_busy_times"
-        )
+        cached = cache.get(f"{self.host.id}_busy_times")
         if cached:
             logger.info(f"got cached busy_times ")
 
@@ -92,14 +84,17 @@ class GoogleCalendarClient:
             namespace="busy_times",
         )
         logger.info(f"busy_times_data are {busy_times_data}")
-        cache.set(
-            f"{self.host.id}_busy_times",
-            busy_times_data,
-            timeout=600
-        )
+        cache.set(f"{self.host.id}_busy_times", busy_times_data, timeout=600)
         return busy_times_data
 
-    def create_event(self, calendar_id, start_datetime, end_datetime, title="MeetU event", timezone="UTC"):
+    def create_event(
+        self,
+        calendar_id,
+        start_datetime,
+        end_datetime,
+        title="MeetU event",
+        timezone="UTC",
+    ):
         headers = {
             "Authorization": f"Bearer {self._get_valid_access_token()}",
             "Content-Type": "application/json",
@@ -115,11 +110,8 @@ class GoogleCalendarClient:
                 "timeZone": timezone,
             },
             # disable auto reminder
-            "reminders": {
-                "useDefault": False,
-                "overrides": []
-            },
-            # sync with  google meet 
+            "reminders": {"useDefault": False, "overrides": []},
+            # sync with  google meet
             "conferenceData": {
                 "createRequest": {
                     "requestId": str(uuid4()),
@@ -133,5 +125,3 @@ class GoogleCalendarClient:
             method="POST", url=url, headers=headers, json=data, namespace="event_data"
         )
         return event_data
-
-    

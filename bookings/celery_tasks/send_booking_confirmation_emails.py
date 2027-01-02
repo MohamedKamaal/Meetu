@@ -15,15 +15,23 @@ def send_confirmation_email(booking_id: str, recipient: str):
     from_email = settings.DEFAULT_FROM_EMAIL
     if recipient == "client":
         subject = "Your MeetU booking is confirmed"
-        html_template = "bookings/emails/booking_confirmation/client_booking_confirmation.html"
-        text_template = "bookings/emails/booking_confirmation/client_booking_confirmation.txt"
+        html_template = (
+            "bookings/emails/booking_confirmation/client_booking_confirmation.html"
+        )
+        text_template = (
+            "bookings/emails/booking_confirmation/client_booking_confirmation.txt"
+        )
 
         to = [booking.client_email]
     elif recipient == "host":
         subject = "New booking received"
-        html_template = "bookings/emails/booking_confirmation/host_booking_confirmation.html"
+        html_template = (
+            "bookings/emails/booking_confirmation/host_booking_confirmation.html"
+        )
 
-        text_template = "bookings/emails/booking_confirmation/host_booking_confirmation.txt"
+        text_template = (
+            "bookings/emails/booking_confirmation/host_booking_confirmation.txt"
+        )
 
         to = [booking.host.email]
 

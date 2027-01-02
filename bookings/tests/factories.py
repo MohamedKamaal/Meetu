@@ -3,31 +3,33 @@ from bookings.models import BookingConfig, WeeklyAvailability, DayOfWeek, Bookin
 from hosts.tests.factories import HostWithoutSignalFactory
 from pytest_factoryboy import register
 from datetime import time, datetime, timezone
+
+
 @register
 class BookingConfigFactory(factory.django.DjangoModelFactory):
     class Meta:
         model = BookingConfig
-        
+
     host = factory.SubFactory(HostWithoutSignalFactory)
-    
- 
-    
-@register    
+
+
+@register
 class WeeklyAvailabilityFactory(factory.django.DjangoModelFactory):
     class Meta:
         model = WeeklyAvailability
-    
+
     booking_config = factory.SubFactory(BookingConfigFactory)
     day = factory.Iterator(DayOfWeek.values)
 
     start_time = time(9, 0)
     end_time = time(17, 0)
 
-@register    
+
+@register
 class BookingFactory(factory.django.DjangoModelFactory):
     class Meta:
         model = Booking
-    
+
     host = factory.SubFactory(HostWithoutSignalFactory)
     client_username = factory.Faker("user_name")
     client_email = factory.Faker("email")

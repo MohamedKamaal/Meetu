@@ -1,26 +1,22 @@
 """orchestrator service"""
 
-
-from bookings.services.google import (
-    GoogleCalendarClient,
-    GoogleCalendarParser
-)
+from bookings.services.google import GoogleCalendarClient, GoogleCalendarParser
 from bookings.services.weekly_available import (
     WeeklyAvailable,
     WeeklyAvailableParser,
 )
-from bookings.services.availability.availablity_calculator import (
-    AvailabilityCalculator
-)
+from bookings.services.availability.availablity_calculator import AvailabilityCalculator
 
 from loguru import logger
 from django.conf import settings
-from datetime import timedelta 
+from datetime import timedelta
 from django.utils import timezone
-from django.core.cache import cache 
+from django.core.cache import cache
+
 
 class AvailabilityService:
     MEETING_WINDOW = settings.MEETING_WINDOW
+
     def __init__(self, host):
         self.host = host
         self.calendar_client = GoogleCalendarClient(host)
@@ -38,24 +34,26 @@ class AvailabilityService:
         4- parse to aggregate per day
         5- get weekly availbe intervals
         6- subtract
-        7- split 
+        7- split
         """
         cache_key = f"{self.host.id}_available_slots"
-        cached = cache.get(
-            cache_key
-        )
+        cached = cache.get(cache_key)
         if cached:
             return cached
-        start_time = timezone.now() + timedelta(minutes = self.host.booking_config.reminder_minutes) + timedelta(minutes=self.host.booking_config.buffer_minutes)
+        start_time = (
+            timezone.now()
+            + timedelta(minutes=self.host.booking_config.reminder_minutes)
+            + timedelta(minutes=self.host.booking_config.buffer_minutes)
+        )
         end_time = start_time + timedelta(days=self.MEETING_WINDOW)
-        
+
         # get calendars ids
         calendars_data = self.calendar_client._get_all_calendars_data()
         calendars_ids = self.calendar_parser._parse_calendars_data(calendars_data)
 
         # get busy intervals
         busy_times_data = self.calendar_client._get_busy_times(
-            start_time, end_time, calendars_ids,self.host.booking_config.timezone 
+            start_time, end_time, calendars_ids, self.host.booking_config.timezone
         )
         today_passed_time = self.availability_calculator._get_today_passed_time(
             self.host.booking_config.reminder_minutes
@@ -82,17 +80,15 @@ class AvailabilityService:
             parsed_weekly_available_intervals
         )
         # whole window
-        all_available_days = self.availability_calculator._get_available_days(self.MEETING_WINDOW)
+        all_available_days = self.availability_calculator._get_available_days(
+            self.MEETING_WINDOW
+        )
         available_slots = self.availability_calculator._get_available_slots(
             all_available_days,
             merged_weekly_available_intervals,
             merged_busy_times,
             self.host.booking_config.booking_duration_minutes,
         )
-        cached = cache.set(
-            cache_key,
-            available_slots,
-            timeout=300
-        )
+        cached = cache.set(cache_key, available_slots, timeout=300)
         logger.info(f"available_slots are {available_slots}")
         return available_slots

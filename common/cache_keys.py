@@ -1,5 +1,5 @@
 class CacheKeys:
-    
+
     @staticmethod
     def availability_slots(host_id):
         return f"host:{host_id}:availability_slots"

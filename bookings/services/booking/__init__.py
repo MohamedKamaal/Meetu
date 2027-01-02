@@ -1,5 +1,3 @@
 from .booking import BookingService
 
-__all__ = [
-    "BookingService"
-]
+__all__ = ["BookingService"]

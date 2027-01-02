@@ -6,13 +6,12 @@ from bookings.tasks import (
     send_reminder_email,
 )
 from django.db import transaction
-from django.core.cache import cache 
-from bookings.exceptions import (
-    AlreadyBooked,
-    InvalidBooking
-)
+from django.core.cache import cache
+from bookings.exceptions import AlreadyBooked, InvalidBooking
 from hosts.models import Host
 from common import CacheKeys
+
+
 class BookingService:
     def __init__(self, host, available_service):
         self.host = host
@@ -62,7 +61,6 @@ class BookingService:
         cache.delete(CacheKeys.busy_times(self.host.id))
         cache.delete(CacheKeys.availability_slots(self.host.id))
 
-        
     def create_booking(self, validated_data):
         """
         1- validate incoming booking
@@ -80,7 +78,7 @@ class BookingService:
         start_time = start_datetime.time()
         end_time = end_datetime.time()
         with transaction.atomic():
-            host = Host.objects.select_for_update().get(id = self.host.id)
+            host = Host.objects.select_for_update().get(id=self.host.id)
             # validate booking
             self._validate_booking(
                 start_datetime, end_datetime, start_time, end_time, available_slots

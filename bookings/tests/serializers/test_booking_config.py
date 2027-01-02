@@ -6,7 +6,7 @@ from rest_framework.exceptions import ValidationError
 
 def is_valid(data):
     booking_config = BookingConfigFactory()
-    incoming_data = {str(data):data}
+    incoming_data = {str(data): data}
     serializer = HostBookingConfigSerializer(
         instance=booking_config, data=data, partial=True
     )

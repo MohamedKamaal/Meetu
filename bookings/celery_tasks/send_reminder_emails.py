@@ -15,10 +15,10 @@ def send_reminder_email(booking_id: str, recipient: str):
     from_email = settings.DEFAULT_FROM_EMAIL
     if recipient == "client":
         subject = "Your MeetU meeting starts soon"
-        html_template ="bookings/emails/reminders/client_booking_reminder.html"
-        
-        text_template ="bookings/emails/reminders/client_booking_reminder.txt"
-        
+        html_template = "bookings/emails/reminders/client_booking_reminder.html"
+
+        text_template = "bookings/emails/reminders/client_booking_reminder.txt"
+
         to = [booking.client_email]
     elif recipient == "host":
         subject = "Upcoming MeetU meeting"

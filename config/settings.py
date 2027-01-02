@@ -212,7 +212,6 @@ if DEBUG:
 MEETING_WINDOW = 7
 
 
-
 # emails
 EMAIL_BACKEND = env(
     "EMAIL_BACKEND",
